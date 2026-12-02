@@ -44,6 +44,52 @@ class NewsListFiltersTest extends TestCase
         $this->actingAs($admin);
     }
 
+    public function test_excel_reports_include_the_whole_selected_month_and_daily_totals(): void
+    {
+        $type = ReportType::create(['name' => 'بازنشر']);
+        foreach (['1402/12/29', '1403/01/01', '1403/01/31', '1403/02/01'] as $date) {
+            $this->news(['title' => $date, 'status' => 'published', 'published_at' => NewsDateRange::parse($date),
+                'report_type' => $type->id, 'reporter_id' => auth()->id()]);
+        }
+        $page = Livewire::test(ListNews::class)->set('fromMonth', '۱۴۰۳/۰۱')->set('untilMonth', '۱۴۰۳/۰۱');
+        foreach (['details', 'daily'] as $kind) {
+            $response = $page->instance()->downloadReport($kind);
+            ob_start();
+            $response->sendContent();
+            $bytes = ob_get_clean();
+            $path = tempnam(sys_get_temp_dir(), 'news-report');
+            try {
+                file_put_contents($path, $bytes);
+                $reader = new \OpenSpout\Reader\XLSX\Reader;
+                $reader->open($path);
+                try {
+                    $rows = [];
+                    foreach ($reader->getSheetIterator() as $sheet) {
+                        foreach ($sheet->getRowIterator() as $row) {
+                            $rows[] = $row->toArray();
+                        }
+                    }
+                } finally {
+                    $reader->close();
+                }
+                if ($kind === 'details') {
+                    $this->assertCount(3, $rows);
+                    $this->assertSame(['1403/01/01', 'بازنشر', auth()->user()->name], array_slice($rows[1], 0, 3));
+                    $this->assertSame('1403/01/31', $rows[2][0]);
+                } else {
+                    $this->assertCount(32, $rows);
+                    $this->assertSame('خبربازنشری', $rows[0][12]);
+                    $this->assertSame(1, $rows[1][12]);
+                    $this->assertSame(0, $rows[2][14]);
+                    $this->assertSame(1, $rows[31][14]);
+                }
+            } finally {
+                unlink($path);
+            }
+        }
+        $page->set('untilMonth', '1402/12')->call('downloadReport', 'details')->assertHasErrors('untilMonth');
+    }
+
     private function news(array $attributes = []): News
     {
         return News::create(array_merge(['title' => 'خبر آزمایشی'], $attributes));
