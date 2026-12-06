@@ -18,7 +18,7 @@
     <!-- Logo Left (English) -->
     <div class="logo-text-en" dir="ltr">
       AsreAtrak.ir
-      <span>North Khorasan — Est. 1402</span>
+      <span>North Khorasan — Est. 1391</span>
     </div>
   </div>
 </header>
