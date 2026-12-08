@@ -17,7 +17,11 @@ class NewsTable
         return $table
             ->columns([
 
-                Tables\Columns\TextColumn::make('id')
+                // Tables\Columns\TextColumn::make('id')
+                //     ->sortable(),
+                Tables\Columns\TextColumn::make('news_code')
+                    ->label('کد خبر')
+                    ->searchable()
                     ->sortable(),
 
                 Tables\Columns\TextColumn::make('title')
@@ -74,7 +78,7 @@ class NewsTable
                 Tables\Columns\TextColumn::make('views_count')
                     ->label('بازدید')
                     ->sortable(),
-                    
+
                 Tables\Columns\TextColumn::make('created_at')
                     ->label('تاریخ ثبت خبر')
                     ->formatStateUsing(fn ($state) => 
