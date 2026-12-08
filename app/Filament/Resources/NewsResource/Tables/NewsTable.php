@@ -71,6 +71,10 @@ class NewsTable
                         NewsStatus::Scheduled => 'info',
                     }),
 
+                Tables\Columns\TextColumn::make('views_count')
+                    ->label('بازدید')
+                    ->sortable(),
+                    
                 Tables\Columns\TextColumn::make('created_at')
                     ->label('تاریخ ثبت خبر')
                     ->formatStateUsing(fn ($state) => 
