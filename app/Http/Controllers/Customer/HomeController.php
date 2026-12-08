@@ -29,15 +29,6 @@ class HomeController extends Controller
             ->limit(2)
             ->get();
 
-        $breakingNews = News::query()
-            ->publiclyVisible()
-            ->where('is_breaking', true)
-            ->with('categories')
-            ->latest('published_at')
-            ->latest('id')
-            ->limit(10)
-            ->get();
-
         /*
          * اخبار ویژه: حداکثر 2 خبر آخر
          */
@@ -99,17 +90,11 @@ class HomeController extends Controller
 
         $noteNews = $noteNewsItems->first();
 
-        $reportNewsItems = $latestByReportType(['گزارش'], 4);
-        $conversationNewsItems = $latestByReportType(['گفتگوی تفصیلی'], 4);
-        $noteNewsItems = $latestByReportType(['یادداشت'], 4);
-
-        $reportNews = $reportNewsItems->first();
-        $conversationNews = $conversationNewsItems->first();
-        $noteNews = $noteNewsItems->first();
         /*
          * پربازدیدترین خبرها
          */
-        $popularNews = $publicNews()
+        $popularNews = News::query()->publiclyVisible()
+            ->select(['id', 'slug', 'title', 'views_count'])
             ->where('published_at', '>=', now()->subDays(3))
             ->where('published_at', '<=', now())
             ->orderByDesc('views_count')
@@ -181,7 +166,6 @@ class HomeController extends Controller
         $multimediaItems = $multimediaItems->unique('src')->values()->take(60);
 
         return view('Customer.home', compact(
-            'breakingNews',
             'sliderNews',
             'featuredNews',
             'latestNews',

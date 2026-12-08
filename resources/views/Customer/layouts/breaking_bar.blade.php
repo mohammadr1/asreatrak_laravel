@@ -17,7 +17,7 @@
                      aria-live="polite" aria-atomic="true">
 
                     @foreach ($breakingItems as $item)
-                        <a class="ticker-item"
+                        <a class="ticker-item" @if (!$loop->first) hidden @endif
                            href="{{ route('news.show', $item) }}">
                             {{ $item->title }}
                         </a>

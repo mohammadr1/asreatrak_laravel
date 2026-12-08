@@ -2,7 +2,6 @@
 
 namespace App\Providers;
 
-use App\Enums\NewsStatus;
 use App\Models\Category;
 use Illuminate\Support\ServiceProvider;
 use App\Models\News;
@@ -115,7 +114,7 @@ class AppServiceProvider extends ServiceProvider
         Media::observe(MediaObserver::class);
 
 
-        View::composer('*', function ($view) {
+        View::composer('Customer.layouts.navbar', function ($view) {
             $view->with('navMenus', Cache::remember(
                 'nav.menus',
                 now()->addHour(),
@@ -138,6 +137,9 @@ class AppServiceProvider extends ServiceProvider
 
 
 
+        });
+
+        View::composer('Customer.layouts.footer', function ($view) {
             $footerCategories = Cache::remember(
                 'footer.categories',
                 now()->addHour(),
@@ -161,15 +163,12 @@ class AppServiceProvider extends ServiceProvider
 
     
         View::composer('Customer.layouts.breaking_bar', function ($view) {
-            $latestNews = News::query()
-                ->where('status', NewsStatus::Published)
-                ->where(function ($query) {
-                    $query->whereNull('published_at')
-                        ->orWhere('published_at', '<=', now());
-                })
+            $latestNews = Cache::remember(News::TICKER_CACHE_KEY, 30, fn () => News::query()
+                ->publiclyVisible()
                 ->latest('published_at')
+                ->latest('id')
                 ->take(10)
-                ->get();
+                ->get(['id', 'slug', 'title']));
 
             $view->with('news', $latestNews);
         });

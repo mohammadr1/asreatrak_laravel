@@ -5,10 +5,23 @@ namespace App\Observers;
 use App\Models\News;
 use App\Support\ShortLink;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
 class NewsObserver
 {
+    public function saved(News $news): void
+    {
+        if ($news->wasRecentlyCreated || $news->wasChanged(['status', 'published_at', 'title', 'slug', 'deleted_at'])) {
+            $news->getConnection()->afterCommit(fn () => Cache::forget(News::TICKER_CACHE_KEY));
+        }
+    }
+
+    public function deleted(News $news): void
+    {
+        $news->getConnection()->afterCommit(fn () => Cache::forget(News::TICKER_CACHE_KEY));
+    }
+
     public function creating(News $news): void
     {
         if (blank($news->slug)) {

@@ -734,7 +734,7 @@ class NewsForm
                             ->relationship('relatedNews', 'title',
                                 modifyQueryUsing: fn (\Illuminate\Database\Eloquent\Builder $query) => $query->publiclyVisible()->orderByDesc('news.published_at')->orderByDesc('news.id'),
                                 ignoreRecord: true)
-                            ->multiple()->searchable(['title', 'news_code'])->preload()->optionsLimit(30)
+                            ->multiple()->searchable(['title', 'news_code'])->optionsLimit(30)
                             ->getOptionLabelFromRecordUsing(fn (\App\Models\News $record) => $record->title.' — '.$record->news_code)
                             ->required()->minItems(3)->maxItems(10)
                             ->validationMessages([

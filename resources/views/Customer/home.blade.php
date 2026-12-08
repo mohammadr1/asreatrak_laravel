@@ -85,7 +85,7 @@
                     ?: $news->featuredMedia?->variantUrl('cropped')
                     ?: asset('assets/images/default.png');
                     @endphp
-                    <img src="{{ $image }}" alt="{{ $news->title }}" />
+                    <img src="{{ $image }}" fetchpriority="{{ $index === 0 ? 'high' : 'low' }}" alt="{{ $news->title }}" />
                     <span class="category-badge">{{ $news->categories->first()?->name ?? 'خبر' }}</span>
                 </div>
                 <div class="hero-slide-body">

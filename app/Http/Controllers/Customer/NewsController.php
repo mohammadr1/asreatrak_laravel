@@ -27,7 +27,7 @@ class NewsController extends Controller
          */
         $publicNews = fn () => News::query()
             ->publiclyVisible()
-            ->with(['featuredMedia', 'categories']);
+            ->select(['id', 'slug', 'title', 'views_count']);
 
 
             // شمارنده‌ی بازدید (بدون تغییر updated_at)
@@ -49,7 +49,7 @@ class NewsController extends Controller
             'media',
             'relatedNews' => fn ($query) => $query
                 ->publiclyVisible()
-                ->with('featuredMedia')
+                ->with(['featuredMedia', 'categories'])
                 ->whereKeyNot($news->id)
                 ->orderByDesc('news.published_at')
                 ->limit(10),
@@ -57,17 +57,6 @@ class NewsController extends Controller
 
 
         $news->relatedNews->each(function ($related) {
-                $related->jalali_published_at = $related->published_at
-                    ? Jalalian::fromCarbon($related->published_at)->format('Y/m/d')
-                    : null;
-            });
-        $news->relatedNews->each(function ($related) {
-            $related->jalali_published_at = $related->published_at
-                ? Jalalian::fromCarbon($related->published_at)->format('Y/m/d')
-                : null;
-        });
-
-         $news->relatedNews->each(function ($related) {
             $related->jalali_published_at = $related->published_at
                 ? Jalalian::fromCarbon($related->published_at)->format('Y/m/d')
                 : null;

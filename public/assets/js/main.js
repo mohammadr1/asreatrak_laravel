@@ -127,47 +127,17 @@ document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
 // }
 
 
-/* Breaking news typewriter */
 const ticker = document.getElementById('ticker');
 if (ticker) {
   const headlines = Array.from(ticker.querySelectorAll('.ticker-item'));
-  if (headlines.length) {
+  if (headlines.length > 1 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     let headlineIndex = 0;
-    let characterIndex = 0;
-    let deleting = false;
-    const typingSpeed = 65;
-    const deletingSpeed = 32;
-    const holdAfterTyping = 2200;
-    const holdAfterDeleting = 450;
-
-    ticker.textContent = '';
-    const link = document.createElement('a');
-    link.className = 'ticker-item';
-    link.href = headlines[0].href;
-    ticker.appendChild(link);
-
-    const animateHeadline = () => {
-      const headline = headlines[headlineIndex];
-      const title = headline.textContent.trim();
-      link.href = headline.href;
-      link.textContent = title.slice(0, characterIndex);
-
-      let delay = deleting ? deletingSpeed : typingSpeed;
-      if (!deleting && characterIndex >= title.length) {
-        deleting = true;
-        delay = holdAfterTyping;
-      } else if (deleting && characterIndex <= 0) {
-        deleting = false;
-        headlineIndex = (headlineIndex + 1) % headlines.length;
-        delay = holdAfterDeleting;
-      } else {
-        characterIndex += deleting ? -1 : 1;
-      }
-
-      window.setTimeout(animateHeadline, delay);
-    };
-
-    animateHeadline();
+    window.setInterval(() => {
+      if (document.hidden || ticker.matches(':hover, :focus-within')) return;
+      headlines[headlineIndex].hidden = true;
+      headlineIndex = (headlineIndex + 1) % headlines.length;
+      headlines[headlineIndex].hidden = false;
+    }, 5000);
   }
 }
 

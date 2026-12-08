@@ -95,7 +95,7 @@
                 </div>
             @elseif ($heroUrl)
                 <div class="article-featured-image">
-                    <img class="w-100 rounded" src="{{ $heroUrl }}" alt="{{ $news->featuredMedia->alt ?: $news->title }}">
+                    <img class="w-100 rounded" src="{{ $heroUrl }}" fetchpriority="high" alt="{{ $news->featuredMedia->alt ?: $news->title }}">
                     <div class="fi-gradient"></div>
                     @if ($topCat)
                         <a href="{{ route('category.show', $topCat->slug) }}" class="article-category-badge">{{ $topCat->name }}</a>

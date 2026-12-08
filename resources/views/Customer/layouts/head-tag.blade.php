@@ -23,10 +23,7 @@
 
 <link rel="stylesheet" href="{{ asset('assets/css/bootstrap-icons.min.css') }}">
 <!-- Vazirmatn Font -->
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap"
-    rel="stylesheet" />
+<link rel="preload" as="font" type="font/woff2" crossorigin href="{{ asset('assets/fonts/vazirmatn/Vazirmatn[wght].woff2') }}">
 
 <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}">
 <link rel="stylesheet" href="{{ asset('assets/css/dark.css') }}">

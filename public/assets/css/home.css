@@ -105,11 +105,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, .media-card:focus-vi
 .ticker-wrap { min-width: 0; }
 .ticker-inner { display: block; width: 100%; min-width: 0; overflow: hidden; color: var(--home-ink); font-size: 12.5px; }
 .ticker-item { display: inline-block; max-width: 100%; overflow: hidden; color: inherit; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle; padding-right: 5px; }
-.ticker-item::after { content: ''; display: inline-block; width: 2px; height: 1.1em; margin-inline-start: 4px; background: var(--home-primary); vertical-align: -2px; animation: ticker-caret .8s steps(1) infinite; }
+.ticker-item[hidden] { display: none; }
 .ticker-item:hover { color: var(--home-primary); text-decoration: underline; text-underline-offset: 3px; }
-@keyframes ticker-caret { 50% { opacity: 0; } }
-:root.dark .ticker-item::after { background: #ffd166; }
-@media (prefers-reduced-motion: reduce) { .ticker-item::after { animation: none; } }
 @media (max-width: 575px) {
   .breaking-label { padding-inline: 11px; }
   .ticker-inner { font-size: 11.5px; }

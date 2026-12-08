@@ -58,6 +58,8 @@ class News extends Model
 
 
 
+    public const TICKER_CACHE_KEY = 'public.latest-headlines.v1';
+
     public function renderedContent(): string
     {
         $html = (string) $this->content;
