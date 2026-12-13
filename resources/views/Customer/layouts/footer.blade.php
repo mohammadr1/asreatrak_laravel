@@ -165,7 +165,7 @@
     <div class="container-xl">
         کلیه حقوق برای <strong>{{ config('app.display_name') }}</strong> محفوظ است
         &copy; <span id="footer-year">۱۴۰۳</span>
-        &nbsp;|&nbsp; طراحی و توسعه: تیم فناوری خبرگزاری(محمد رحیمی)
+        &nbsp;|&nbsp; طراحی و توسعه: <a href="{{ route('rayan') }}">{{ config('app.disigner_name') }}</a>
     </div>
   </div>
 </footer>

@@ -7,6 +7,7 @@ use App\Http\Controllers\Customer\ShortLinkController;
 use App\Http\Controllers\Customer\CategoryController;
 use App\Http\Controllers\customer\CommentController;
 use App\Http\Controllers\Customer\TagController;
+use App\Http\Controllers\Customer\RayanController;
 
 
 // صفحه اصلی سایت
@@ -27,6 +28,7 @@ Route::prefix('news')->group(function () {
 
     });
 Route::get('/category/{category:slug}', [CategoryController::class, 'show'])->name('category.show');
+Route::get('/disigner_name', [CategoryController::class, 'show'])->name('category.show');
 
 Route::get('/tag/{slug}', [TagController::class, 'show'])->name('tag.show');
 // Route::get('/', function () {
@@ -37,3 +39,10 @@ Route::get('/tag/{slug}', [TagController::class, 'show'])->name('tag.show');
 Route::post('/news/{news:slug}/comments', [CommentController::class, 'store'])
     ->middleware('throttle:5,10')   // هر IP حداکثر ۵ نظر در ۱۰ دقیقه
     ->name('comments.store');
+
+
+
+
+    
+Route::get('/rayan', [RayanController::class, 'index'])->name('rayan');
+// Route::post('/rayan', [RayanController::class, 'contact'])->middleware('throttle:5,10')->name('rayan.contact');
