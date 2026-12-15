@@ -106,7 +106,7 @@ class HomeController extends Controller
         /*
          * چندرسانه
          */
-        $multimediaCategoryId = Category::where('name', 'چندرسانه‌ای')->value('id');
+        $multimediaCategoryId = Category::where('name', 'چندرسانه‌')->value('id');
 
         $multimediaNews = $publicNews()
             ->whereHas('categories', fn ($q) => $q->where('categories.id', $multimediaCategoryId))
