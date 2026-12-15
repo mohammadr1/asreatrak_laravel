@@ -18,7 +18,7 @@
 
                     @foreach ($breakingItems as $item)
                         <a class="ticker-item" @if (!$loop->first) hidden @endif
-                           href="{{ route('news.show', $item) }}">
+                           href="{{ $item->detailUrl() }}">
                             {{ $item->title }}
                         </a>
                     @endforeach

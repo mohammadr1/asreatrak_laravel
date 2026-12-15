@@ -276,6 +276,20 @@ class News extends Model
         return ShortLink::canonicalFor($this) ?? $this->short_link;
     }
 
+    public function detailRoute(): string
+    {
+        $code = ShortLink::codeFromUrl($this->short_link);
+
+        return str_starts_with((string) $this->news_code, 'OLD-') || strlen((string) $code) === 5
+            ? 'story.show'
+            : 'news.show';
+    }
+
+    public function detailUrl(): string
+    {
+        return route($this->detailRoute(), ['news' => $this->slug]);
+    }
+
     /** کد لینک کوتاه خبر (بخش آخر مسیر) */
     public function getShortCodeAttribute(): ?string
     {

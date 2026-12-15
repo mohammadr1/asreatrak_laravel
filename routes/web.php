@@ -18,6 +18,9 @@ Route::get('/short/{code}', ShortLinkController::class)
     ->where('code', '[A-Za-z0-9_-]{1,64}')
     ->name('short.show');
 
+Route::get('/story/{news:slug}', [NewsController::class, 'show'])->name('story.show');
+Route::get('/sitemap.xml', [NewsController::class, 'sitemap'])->name('news.sitemap');
+
 Route::prefix('news')->group(function () {
 
     // Route::get('/', [NewsController::class, 'index'])->name('news.index');

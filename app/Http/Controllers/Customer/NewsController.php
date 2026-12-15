@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\customer;
+namespace App\Http\Controllers\Customer;
 
 use App\Http\Controllers\Controller;
 use App\Models\Category;
@@ -13,6 +13,21 @@ use Morilog\Jalali\Jalalian;
 
 class NewsController extends Controller
 {
+    public function sitemap()
+    {
+        return response()->stream(function () {
+            echo '<?xml version="1.0" encoding="UTF-8"?>';
+            echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">';
+            $items = News::query()->publiclyVisible()
+                ->select(['id', 'slug', 'news_code', 'short_link'])->lazyById(1000);
+
+            foreach ($items as $item) {
+                echo '<url><loc>' . e($item->detailUrl()) . '</loc></url>';
+            }
+            echo '</urlset>';
+        }, 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
+    }
+
     public function show(News $news)
     {
         abort_unless(
@@ -21,13 +36,18 @@ class NewsController extends Controller
             404
         );
 
+        if (! request()->routeIs($news->detailRoute())
+            || request()->route()->originalParameter('news') !== $news->slug) {
+            return redirect()->to($news->detailUrl(), 301);
+        }
+
         /*
          * کوئری پایه:
          * فقط خبرهای قابل نمایش عمومی، همراه با تصویر و دسته‌بندی.
          */
         $publicNews = fn () => News::query()
             ->publiclyVisible()
-            ->select(['id', 'slug', 'title', 'views_count']);
+            ->select(['id', 'slug', 'short_link', 'news_code', 'title', 'views_count']);
 
 
             // شمارنده‌ی بازدید (بدون تغییر updated_at)

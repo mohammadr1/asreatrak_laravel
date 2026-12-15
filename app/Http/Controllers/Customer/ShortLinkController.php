@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Customer;
 
-use App\Enums\NewsStatus;
 use App\Http\Controllers\Controller;
 use App\Models\News;
 use App\Support\ShortLink;
@@ -23,39 +22,25 @@ class ShortLinkController extends Controller
 
         abort_if($code === null, 404);
 
-        $news = $this->findNews($code);
+        $query = News::query()->publiclyVisible()->select(['id', 'slug', 'news_code', 'short_link']);
+        $matches = static fn (News $news) => $news->news_code === $code
+            || ShortLink::codeFromUrl($news->short_link) === $code;
 
-        abort_if($news === null, 404);
+        $news = (clone $query)->where(function ($query) use ($code) {
+            $query->where('news_code', $code)
+                ->orWhereIn('short_link', [
+                    $code, ShortLink::path($code), ShortLink::make($code),
+                    'https://asreatrak.ir/short/' . $code,
+                ]);
+        })->get()->first($matches);
 
-        // همان قاعده‌ی صفحه‌ی خبر: فقط خبرهای منتشرشده و رسیده به زمان انتشار
-        abort_unless(
-            $news->status === NewsStatus::Published
-            && (! $news->published_at || $news->published_at->lte(now())),
-            404
-        );
-
-        // اگر لینک کوتاه خبر خالی یا ناهماهنگ بود (مثلاً خبرهای قدیمی که با
-        // دامنه‌ی اشتباه ذخیره شده‌اند) همان لحظه اصلاح می‌شود.
-        $canonical = ShortLink::canonicalFor($news);
-
-        if ($canonical !== null && $canonical !== $news->short_link) {
-            News::whereKey($news->id)->toBase()->update(['short_link' => $canonical]);
+        if (! $news) {
+            $news = $query->where('short_link', 'like', '%' . ShortLink::path($code) . '%')
+                ->cursor()->first($matches);
         }
 
-        return redirect()->route('news.show', ['news' => $news->slug], 301);
-    }
+        abort_unless($news, 404);
 
-    private function findNews(string $code): ?News
-    {
-        $candidates = News::query()
-            ->where('news_code', $code)
-            ->orWhere('short_link', 'like', '%/' . ShortLink::prefix() . '/' . $code . '%')
-            ->limit(20)
-            ->get();
-
-        return $candidates->first(
-            fn (News $news) => $news->news_code === $code
-                || ShortLink::codeFromUrl($news->short_link) === $code
-        );
+        return redirect()->to($news->detailUrl(), 301);
     }
 }

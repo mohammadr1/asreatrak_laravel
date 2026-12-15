@@ -8,7 +8,7 @@
         {!! nl2br(e($reply->body)) !!}
     </blockquote>
 
-    <p><a href="{{ route('news.show', $comment->news) }}#comment-{{ $comment->id }}">مشاهده‌ی گفتگو در سایت</a></p>
+    <p><a href="{{ $comment->news->detailUrl() }}#comment-{{ $comment->id }}">مشاهده‌ی گفتگو در سایت</a></p>
 
     <p style="font-size:12px;color:#777">
         این ایمیل به این دلیل برایتان ارسال شد که هنگام ثبت نظر، گزینه‌ی «در صورت پاسخ به من اطلاع بده» را فعال کرده بودید.

@@ -5,7 +5,7 @@
         ?: $news->featuredMedia?->variantUrl('cropped')
         ?: $news->featuredMedia?->variantUrl('original');
 
-    $shortLink = $news->short_link ?: route('news.show', $news);
+    $shortLink = $news->detailUrl();
 @endphp
 
 @section('news-seo-title', e(($news->meta_title ?: $news->title) . ' | ' . config('app.name')))
@@ -26,7 +26,8 @@
     <meta property="og:image:secure_url" content="{{ $heroUrl }}">
 @endif
 
-<meta property="og:url" content="{{ $shortLink ?? route('news.show', $news) }}">
+<link rel="canonical" href="{{ $shortLink }}">
+<meta property="og:url" content="{{ $shortLink }}">
 
 <meta property="og:site_name" content="عصر اترک">
 
@@ -52,7 +53,7 @@
     use Morilog\Jalali\Jalalian;
     use Morilog\Jalali\CalendarUtils;
 
-    $shareUrl = route('news.show', $news);
+    $shareUrl = $news->detailUrl();
     $shareTitle = $news->title;
 
     $shareTitle = $news->title;
@@ -142,7 +143,7 @@
                         <span><i class="bi bi-calendar3"></i> {{ $jDate }}</span>
                         <span><i class="bi bi-clock"></i> {{ $jTime }}</span>
                     @endif
-                    <span><i class="bi bi-eye"></i> {{ $fa(number_format($news->views_count ?? 0)) }} بازدید</span>
+                    <!-- <span><i class="bi bi-eye"></i> {{ $fa(number_format($news->views_count ?? 0)) }} بازدید</span> -->
 
                     <div class="article-share ms-auto">
                         <span class="share-label">اشتراک‌گذاری:</span>
@@ -234,7 +235,7 @@
                         ?: $related->featuredMedia?->variantUrl('cropped')
                         ?: asset('assets/images/default.png');
                 @endphp
-                <a href="{{ route('news.show', $related) }}" class="related-card">
+                <a href="{{ $related->detailUrl() }}" class="related-card">
                     <img src="{{ $rImg }}" alt="{{ $related->featuredMedia?->alt ?: $related->title }}"
                          class="related-card-img" loading="lazy">
                     <div class="related-card-body">
@@ -293,7 +294,7 @@
                 @if ($news->categories->isNotEmpty())
                     <div class="code-row"><span>دسته‌بندی</span><strong>{{ $news->categories->pluck('name')->implode(' — ') }}</strong></div>
                 @endif
-                <div class="code-row"><span>تعداد بازدید</span><strong>{{ $fa(number_format($news->views_count ?? 0)) }}</strong></div>
+                <!-- <div class="code-row"><span>تعداد بازدید</span><strong>{{ $fa(number_format($news->views_count ?? 0)) }}</strong></div> -->
                 @if ($reporterName)
                     <div class="code-row"><span>خبرنگار</span><strong>{{ $reporterName }}</strong></div>
                 @endif

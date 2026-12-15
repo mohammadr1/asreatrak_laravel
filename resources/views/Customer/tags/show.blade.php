@@ -41,7 +41,7 @@
             @foreach($news as $item)
                 <div class="col-12 col-sm-6 col-lg-4">
 
-                    <a href="{{ route('news.show', $item) }}" class="cat-card">
+                    <a href="{{ $item->detailUrl() }}" class="cat-card">
 
                         {{-- تصویر خبر --}}
                         <div class="cat-card__media">

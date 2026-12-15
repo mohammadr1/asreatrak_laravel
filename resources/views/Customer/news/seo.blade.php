@@ -1,5 +1,5 @@
 @php
-    $canonical = route('news.show', $news);
+    $canonical = $news->detailUrl();
     $seoImage = $news->featuredMedia?->variantUrl($news->featured_media_variant ?: 'original');
     $schema = [
         '@context' => 'https://schema.org',

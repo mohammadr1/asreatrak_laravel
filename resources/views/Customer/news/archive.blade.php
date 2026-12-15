@@ -150,7 +150,7 @@
                         @if($c->overtitle)
                             <div class="archive-card-overtitle">{{ $c->overtitle }}</div>
                         @endif
-                        <a href="{{ route('news.show', $c->news) }}" class="archive-card-title">{{ $c->news->title }}</a>
+                        <a href="{{ $c->news->detailUrl() }}" class="archive-card-title">{{ $c->news->title }}</a>
                         @if($c->news->lead)
                             <p class="archive-card-lead">{{ Str::limit($c->news->lead, 140) }}</p>
                         @endif
@@ -158,7 +158,7 @@
                             <span><i class="bi bi-calendar3"></i> {{ $c->date }}</span>
                             <span><i class="bi bi-clock"></i> {{ $c->time }}</span>
                             <span><i class="bi bi-eye"></i> {{ $c->views }}</span>
-                            <a href="{{ route('news.show', $c->news) }}" class="read-more">ادامه ←</a>
+                            <a href="{{ $c->news->detailUrl() }}" class="read-more">ادامه ←</a>
                         </div>
                     </div>
                 </div>
@@ -181,7 +181,7 @@
                             @if($c->overtitle)
                                 <div class="archive-list-overtitle">{{ $c->overtitle }}</div>
                             @endif
-                            <a href="{{ route('news.show', $c->news) }}" class="archive-list-title">{{ $c->news->title }}</a>
+                            <a href="{{ $c->news->detailUrl() }}" class="archive-list-title">{{ $c->news->title }}</a>
                             @if($c->news->lead)
                                 <p class="archive-list-lead">{{ Str::limit($c->news->lead, 220) }}</p>
                             @endif
@@ -190,7 +190,7 @@
                             <span><i class="bi bi-calendar3"></i> {{ $c->date }}</span>
                             <span><i class="bi bi-clock"></i> {{ $c->time }}</span>
                             <span><i class="bi bi-eye"></i> {{ $c->views }}</span>
-                            <a href="{{ route('news.show', $c->news) }}" class="read-more">ادامه مطلب ←</a>
+                            <a href="{{ $c->news->detailUrl() }}" class="read-more">ادامه مطلب ←</a>
                         </div>
                     </div>
                 </div>

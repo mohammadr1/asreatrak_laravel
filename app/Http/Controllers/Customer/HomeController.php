@@ -94,7 +94,7 @@ class HomeController extends Controller
          * پربازدیدترین خبرها
          */
         $popularNews = News::query()->publiclyVisible()
-            ->select(['id', 'slug', 'title', 'views_count'])
+            ->select(['id', 'slug', 'short_link', 'news_code', 'title', 'views_count'])
             ->where('published_at', '>=', now()->subDays(3))
             ->where('published_at', '<=', now())
             ->orderByDesc('views_count')
@@ -119,7 +119,7 @@ class HomeController extends Controller
         $multimediaItems = collect();
 
         foreach ($multimediaNews as $item) {
-            $link     = route('news.show', $item);
+            $link     = $item->detailUrl();
             $embedUrl = AparatVideo::embedUrl($item->aparat_video_id);
             $isVideo  = $item->post_type === 'video' && $embedUrl;
 

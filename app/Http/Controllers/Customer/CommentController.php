@@ -15,7 +15,7 @@ class CommentController extends Controller
         abort_unless(News::publiclyVisible()->whereKey($news->getKey())->exists(), 404);
 
         $message = 'نظر شما ثبت شد و پس از تأیید مدیریت نمایش داده می‌شود.';
-        $back    = route('news.show', $news) . '#comments';
+        $back    = $news->detailUrl() . '#comments';
 
         // تله‌ی ربات‌ها (honeypot): انسان این فیلد مخفی را پر نمی‌کند
         if (filled($request->input('website'))) {

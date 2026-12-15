@@ -9,7 +9,7 @@
         <ul class="list-unstyled m-0">
             @forelse ($popularNews as $i => $pn)
                 <li>
-                    <a href="{{ route('news.show', $pn) }}" class="d-flex align-items-start gap-3 p-3 hover-bg">
+                    <a href="{{ $pn->detailUrl() }}" class="d-flex align-items-start gap-3 p-3 hover-bg">
                         <span class="fw-bold text-white rounded-2 d-flex align-items-center justify-content-center flex-shrink-0">
                             {{ \Morilog\Jalali\CalendarUtils::convertNumbers((string) ($i + 1)) }}
                         </span>

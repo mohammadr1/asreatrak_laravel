@@ -10,7 +10,7 @@
             <ul class="list-unstyled mb-0">
                 @foreach ($featuredNews->take(2) as $news)
                     <li class="mb-2">
-                        <a href="{{ route('news.show', $news) }}"
+                        <a href="{{ $news->detailUrl() }}"
                         class="featured-news-item d-flex align-items-center gap-3 p-2 text-decoration-none">
 
                             <span class="featured-news-thumb flex-shrink-0 h-100">

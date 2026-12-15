@@ -81,11 +81,26 @@ class NewsShortLinkTest extends TestCase
 
         $this->get('/short/eqYkB')
             ->assertStatus(301)
-            ->assertRedirectToRoute('news.show', ['news' => $news->slug]);
+            ->assertRedirectToRoute('story.show', ['news' => $news->slug]);
 
         // حتی اگر خبر ویرایش شود، لینک قبلی دست‌نخورده می‌ماند
         $news->update(['title' => 'عنوان تازه برای خبر قدیمی']);
         $this->assertSame('https://asreatrak.ir/short/eqYkB', $news->fresh()->short_link);
+    }
+
+    public function test_original_unicode_story_has_one_public_url(): void
+    {
+        $slug = 'خلأهایی-که-به-رشد-ساخت‌وسازهای-غیرمجاز-فرصت-داد';
+        $news = $this->publishedNews([
+            'news_code' => 'OLD-0020000', 'short_link' => '/short/AbC12', 'slug' => $slug,
+        ]);
+        $url = url('/story/' . rawurlencode($slug));
+        $this->get('/short/AbC12')->assertStatus(301)->assertRedirect($url);
+        $this->get('/short/abc12')->assertNotFound();
+        $this->get('/news/' . rawurlencode($slug))->assertStatus(301)->assertRedirect($url);
+        $this->get($url)->assertOk()->assertSee('<link rel="canonical" href="' . $url . '">', false);
+        $this->assertSame(1, $news->fresh()->views_count);
+        $this->assertStringContainsString('<loc>' . $url . '</loc>', $this->get('/sitemap.xml')->streamedContent());
     }
 
     public function test_only_published_and_due_news_is_reachable_by_short_link(): void

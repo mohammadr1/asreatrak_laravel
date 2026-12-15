@@ -168,7 +168,7 @@ class AppServiceProvider extends ServiceProvider
                 ->latest('published_at')
                 ->latest('id')
                 ->take(10)
-                ->get(['id', 'slug', 'title']));
+                ->get(['id', 'slug', 'short_link', 'news_code', 'title']));
 
             $view->with('news', $latestNews);
         });

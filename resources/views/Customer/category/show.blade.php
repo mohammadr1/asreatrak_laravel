@@ -32,7 +32,7 @@
 
         {{-- خبر شاخص (فقط صفحه‌ی اول) --}}
         @if($showHero)
-            <a href="{{ route('news.show', $hero) }}" class="cat-card cat-hero">
+            <a href="{{ $hero->detailUrl() }}" class="cat-card cat-hero">
                 <div class="cat-card__media">
                     <img src="{{ $hero->cover_url }}" alt="{{ $hero->featuredMedia?->alt ?: $hero->title }}"
                          fetchpriority="high">
@@ -59,7 +59,7 @@
         <div class="row g-4">
             @foreach($news as $item)
                 <div class="col-12 col-sm-6 col-lg-4">
-                    <a href="{{ route('news.show', $item) }}" class="cat-card">
+                    <a href="{{ $item->detailUrl() }}" class="cat-card">
                         <div class="cat-card__media">
                             <img src="{{ $item->cover_url }}"
                                  alt="{{ $item->featuredMedia?->alt ?: $item->title }}" loading="lazy">

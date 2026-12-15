@@ -69,7 +69,7 @@
             <div class="row g-3 mt-1">
                 @foreach($news->relatedNews as $related)
                     <div class="col-12 col-md-6">
-                        <a class="related-card" href="{{ route('news.show', $related) }}">
+                        <a class="related-card" href="{{ $related->detailUrl() }}">
                             @php($relatedImage = $related->featuredMedia?->variantUrl($related->featured_media_variant ?: 'original'))
                             @if($relatedImage)
                                 <img class="related-card-img" src="{{ $relatedImage }}" alt="" loading="lazy" style="max-width:100%;aspect-ratio:16/9;object-fit:cover">

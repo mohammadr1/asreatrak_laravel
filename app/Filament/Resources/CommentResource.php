@@ -201,7 +201,7 @@ class CommentResource extends Resource
                     ->icon('heroicon-o-arrow-top-right-on-square')
                     ->color('gray')
                     ->visible(fn (Comment $record) => $record->status === CommentStatus::Approved)
-                    ->url(fn (Comment $record) => route('news.show', $record->news) . '#comment-' . $record->id)
+                    ->url(fn (Comment $record) => $record->news->detailUrl() . '#comment-' . $record->id)
                     ->openUrlInNewTab(),
 
                 Tables\Actions\DeleteAction::make()->label('حذف'),

@@ -91,7 +91,7 @@
                 <div class="hero-slide-body">
                     <div>
                         <div class="overtitle">{{ $news->post_type === 'video' ? 'خبر ویدیویی' : 'خبر' }}</div>
-                        <h2><a href="{{ route('news.show', $news) }}">{{ $news->title }}</a></h2>
+                        <h2><a href="{{ $news->detailUrl() }}">{{ $news->title }}</a></h2>
                         <p class="lead-text">{{ $news->lead }}</p>
                     </div>
                     <div class="hero-slide-meta w-100">
@@ -100,7 +100,7 @@
                         @if($news->published_at)<span><i class="bi bi-clock"></i>
                             {{ \Morilog\Jalali\Jalalian::fromDateTime($news->published_at)->format('H:i') }}</span>@endif
                         <span><i class="bi bi-eye"></i> {{ number_format($news->views_count) }}</span>
-                        <a href="{{ route('news.show', $news) }}" class="read-more">ادامه خبر ←</a>
+                        <a href="{{ $news->detailUrl() }}" class="read-more">ادامه خبر ←</a>
                     </div>
                 </div>
             </div>
@@ -148,7 +148,7 @@
 
                 <div class="news-row-item">
                     <div class="news-row-img">
-                        <a href="{{ route('news.show', $news) }}">
+                        <a href="{{ $news->detailUrl() }}">
                             <img src="{{ $newsImage }}"
                                 alt="{{ $news->featuredMedia?->alt ?: $news->title }}"
                                 loading="lazy" decoding="async" />
@@ -166,7 +166,7 @@
                             <div class="news-row-overtitle">{{ $news->uptitle }}</div>
                         @endif
 
-                        <a href="{{ route('news.show', $news) }}" class="news-row-title">{{ $news->title }}</a>
+                        <a href="{{ $news->detailUrl() }}" class="news-row-title">{{ $news->title }}</a>
                         <p class="news-row-lead">
                             {{ \Illuminate\Support\Str::limit(strip_tags($news->lead), 140, '...') }}
                         </p>
@@ -261,7 +261,7 @@
                             @endphp
 
                             <a
-                                href="{{ route('news.show', $featured) }}"
+                                href="{{ $featured->detailUrl() }}"
                                 class="sidebar-featured-image"
                                 aria-label="{{ $featured->title }}"
                             >
@@ -297,7 +297,7 @@
                                     @endif
 
                                     <a
-                                        href="{{ route('news.show', $featured) }}"
+                                        href="{{ $featured->detailUrl() }}"
                                         class="sidebar-featured-readmore"
                                     >
                                         ادامه خبر
@@ -312,7 +312,7 @@
                             <div class="sidebar-compact-news">
                                 @foreach ($otherNews as $item)
                                     <a
-                                        href="{{ route('news.show', $item) }}"
+                                        href="{{ $item->detailUrl() }}"
                                         class="sidebar-compact-news-item"
                                     >
                                         <span class="sidebar-compact-news-dot"></span>
