@@ -335,26 +335,61 @@ class NewsForm
                                                         'redo',
                                                     ]),
 
-                                            Actions::make([
-                                                Action::make('previewNews')
-                                                    ->label('پیش‌نمایش خبر')
-                                                    ->icon('heroicon-o-eye')
-                                                    ->color('info')
-                                                    ->modalHeading('پیش‌نمایش خبر')
-                                                    ->modalWidth('7xl')
-                                                    ->modalSubmitAction(false)
-                                                    ->modalCancelActionLabel('بستن')
-                                                    ->modalContent(function (Get $get): \Illuminate\View\View {
-                                                        return view('filament.news.preview', [
-                                                            'news' => [
-                                                                'title' => $get('title') ?? '',
-                                                                'uptitle' => $get('uptitle') ?? '',
-                                                                'lead' => $get('lead') ?? '',
-                                                                'content' => $get('content') ?? '',
-                                                            ],
-                                                        ]);
-                                                    }),
-                                            ])->columnSpanFull(),
+                                            
+                                        Actions::make([
+                                            Action::make('previewNews')
+                                                ->label('پیش‌نمایش خبر')
+                                                ->icon('heroicon-o-eye')
+                                                ->color('info')
+                                                ->modalHeading('پیش‌نمایش خبر')
+                                                ->modalWidth('7xl')
+                                                ->modalSubmitAction(false)
+                                                ->modalCancelActionLabel('بستن')
+                                                ->modalContent(function (Get $get): \Illuminate\View\View {
+
+                                                    // دریافت تصویر شاخص انتخاب‌شده
+                                                    $featuredMediaId = $get('featured_media_id');
+                                                    $featuredVariant = $get('featured_media_variant') ?? 'original';
+
+                                                    $featuredImageUrl = null;
+
+                                                    if (
+                                                        filled($featuredMediaId) &&
+                                                        in_array($featuredVariant, [
+                                                            'original',
+                                                            'cropped',
+                                                            'watermarked',
+                                                        ], true)
+                                                    ) {
+                                                        $media = \App\Models\Media::query()
+                                                            ->active()
+                                                            ->images()
+                                                            ->find($featuredMediaId);
+
+                                                        if ($media) {
+                                                            $featuredImageUrl = $media->variantUrl($featuredVariant);
+                                                        }
+                                                    }
+
+                                                    return view('filament.news.preview', [
+                                                        'news' => [
+                                                            'title' => $get('title') ?? '',
+                                                            'uptitle' => $get('uptitle') ?? '',
+                                                            'lead' => $get('lead') ?? '',
+                                                            'content' => $get('content') ?? '',
+                                                            'slug' => $get('slug') ?? '',
+                                                            'news_code' => $get('news_code') ?? '',
+                                                            'published_at' => $get('published_at') ?? null,
+
+                                                            // تصویر شاخص
+                                                            'featured_media_id' => $featuredMediaId,
+                                                            'featured_media_variant' => $featuredVariant,
+                                                            'featured_image_url' => $featuredImageUrl,
+                                                        ],
+                                                    ]);
+                                                }),
+                                        ])->columnSpanFull(),
+
 
                                             Placeholder::make('editor_comment')
                                                 ->label('پیام سردبیر')

@@ -8,7 +8,7 @@ use Filament\Tables;
 use Filament\Notifications\Notification;
 use Filament\Forms;
 use Morilog\Jalali\Jalalian;
-
+use Illuminate\Support\HtmlString;
 
 class NewsTable
 {
@@ -19,41 +19,102 @@ class NewsTable
 
                 // Tables\Columns\TextColumn::make('id')
                 //     ->sortable(),
+                // Tables\Columns\TextColumn::make('news_code')
+                //     ->label('کد خبر')
+                //     ->searchable()
+                //     ->sortable(),
+
+                // کد خبر با زاویه ۴۵ درجه
                 Tables\Columns\TextColumn::make('news_code')
                     ->label('کد خبر')
                     ->searchable()
-                    ->sortable(),
+                    ->sortable()
+                    ->alignCenter()
+                    ->formatStateUsing(fn ($state) => new HtmlString(
+                        '<span style="
+                            display:inline-block;
+                            // transform:rotate(90deg);
+                            white-space:nowrap;
+                            font-weight:700;
+                            padding:2px;
+                            font-size:11px;
+                        ">' . e($state) . '</span>'
+                    ))
+                    ->width('90px'),
 
+
+                // تصویر شاخص
+                Tables\Columns\ImageColumn::make('featured_image')
+                    ->label('تصویر')
+                    ->getStateUsing(function ($record){
+                        $path = $record->featuredMedia?->variantUrl(
+                            $record->featured_media_variant ?: 'watermarked'
+                        )
+                        ?: $record->featuredMedia?->variantUrl('cropped')
+                        ?: $record->featuredMedia?->variantUrl('original');
+                        return $path ? url($path) : null;
+                    })
+                    ->width('65px')
+                    ->height('65px')
+                    ->extraImgAttributes([
+                        'style' => 'width:55px;height:55px;object-fit:cover;border-radius:6px;',
+                    ]),
+
+                    
+                // عنوان خبر
                 Tables\Columns\TextColumn::make('title')
                     ->label('عنوان')
-                    ->searchable(),
+                    ->searchable()
+                    ->limit(45)
+                    ->wrap()
+                    ->tooltip(fn ($record) => $record->title)
+                    ->width('260px'),
 
+                
+                // لینک کوتاه
                 Tables\Columns\TextColumn::make('short_url')
                     ->label('لینک کوتاه')
                     ->icon('heroicon-m-link')
                     ->url(fn ($record) => $record->short_url, shouldOpenInNewTab: true)
                     ->copyable()
                     ->copyMessage('لینک کوتاه کپی شد')
-                    ->limit(45)
+                    ->limit(35)
                     ->tooltip(fn ($record) => $record->short_url)
                     ->toggleable(isToggledHiddenByDefault: true),
 
+
+                
+                // قالب خبر
                 Tables\Columns\TextColumn::make('post_type')
                     ->label('قالب خبر')
                     ->badge()
-                    ->formatStateUsing(fn ($state) => $state === 'video' ? 'ویدیویی' : 'متنی')
-                    ->color(fn ($state) => $state === 'video' ? 'primary' : 'gray'),
+                    ->formatStateUsing(fn ($state) =>
+                        $state === 'video' ? 'ویدیویی' : 'متنی'
+                    )
+                    ->color(fn ($state) =>
+                        $state === 'video' ? 'primary' : 'gray'
+                    )
+                    ->toggleable(isToggledHiddenByDefault: true),
 
+                
+                // دسته‌ها
                 Tables\Columns\TextColumn::make('categories.name')
                     ->label('دسته‌ها')
                     ->badge()
                     ->separator(',')
-                    ->searchable(),
-                    
+                    ->searchable()
+                    ->wrap(),
+
+                
+                // خبرنگار
                 Tables\Columns\TextColumn::make('reporter.name')
                     ->label('خبرنگار')
-                    ->searchable(['first_name', 'last_name']),
-                    
+                    ->searchable(['first_name', 'last_name'])
+                    ->limit(25)
+                    ->wrap(),
+
+                
+                // وضعیت
                 Tables\Columns\TextColumn::make('status')
                     ->label('وضعیت')
                     ->badge()
@@ -71,34 +132,38 @@ class NewsTable
                         NewsStatus::Approved => 'success',
                         NewsStatus::Rejected => 'danger',
                         NewsStatus::Published => 'success',
-                        // NewsStatus::Published => 'primary',
                         NewsStatus::Scheduled => 'info',
                     }),
 
+                
+                // تعداد بازدید
                 Tables\Columns\TextColumn::make('views_count')
                     ->label('بازدید')
-                    ->sortable(),
+                    ->sortable()
+                    ->numeric(),
 
+                            
+                // تاریخ ثبت خبر
                 Tables\Columns\TextColumn::make('created_at')
                     ->label('تاریخ ثبت خبر')
-                    ->formatStateUsing(fn ($state) => 
-                        $state 
-                            ? Jalalian::fromDateTime($state)->format('Y/m/d H:i') 
+                    ->formatStateUsing(fn ($state) =>
+                        $state
+                            ? Jalalian::fromDateTime($state)->format('Y/m/d H:i')
                             : '-'
                     )
                     ->sortable()
-                    ->toggleable(),
+                    ->toggleable(isToggledHiddenByDefault: true),
 
+                // زمان انتشار
                 Tables\Columns\TextColumn::make('published_at')
                     ->label('زمان انتشار')
                     ->formatStateUsing(fn ($state) =>
-                            $state
-                                ? Jalalian::fromDateTime($state)->format('Y/m/d H:i')
-                                : '-'
-                        )
-                    // ->dateTime()
+                        $state
+                            ? Jalalian::fromDateTime($state)->format('Y/m/d H:i')
+                            : '-'
+                    )
                     ->sortable()
-                    ->toggleable(),
+                    ->toggleable(isToggledHiddenByDefault: true),
 
 
             ])
@@ -118,6 +183,7 @@ class NewsTable
 
             ->actions([
 
+            Tables\Actions\ActionGroup::make([
                 Tables\Actions\EditAction::make()
                     ->label('ویرایش')
                     ->icon('heroicon-o-pencil-square')
@@ -318,8 +384,7 @@ class NewsTable
 
 
                         
-
-
+     
         ])
 
         ->action(function ($record, array $data) {
@@ -386,6 +451,11 @@ class NewsTable
                                 &&
                                 auth()->user()->can('news.publish')
                             ),
+       ])
+            ->label('عملیات')
+            ->icon('heroicon-m-ellipsis-vertical')
+            ->color('gray')
+            ->button(),
 
                     
             ]);

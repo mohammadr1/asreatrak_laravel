@@ -1,7 +1,7 @@
 @foreach ($items as $item)
 @php
 $menuUrl = $item->category
-? route('category.show', $item->category)
+? route('category.show', ['category' => $item->category->slug])
 : ($item->url ?: '#');
 $isActive = $item->category
 && request()->routeIs('category.show')

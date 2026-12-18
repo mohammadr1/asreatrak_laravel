@@ -105,4 +105,10 @@ class CreateNews extends CreateRecord {
             $this->record ->media() ->syncWithoutDetaching($syncData);
         }
     }
+
+
+    protected function getRedirectUrl(): string
+    {
+        return NewsResource::getUrl('index');
+    }
 }

@@ -29,6 +29,11 @@
         padding: 1.6rem 0 1rem;
     }
 
+
+    .article-featured-image{
+        position: relative;
+    }
+
     .article-category-badge {
         position: absolute;
         top: 18px;

@@ -29,9 +29,13 @@ Route::prefix('news')->group(function () {
     
     Route::get('/{news:slug}', [NewsController::class, 'show'])->name('news.show');
 
+    Route::get('/news-preview/{news}', [NewsController::class, 'preview'])
+        ->middleware('auth')
+        ->name('news.preview');
+        
     });
 Route::get('/category/{category:slug}', [CategoryController::class, 'show'])->name('category.show');
-Route::get('/disigner_name', [CategoryController::class, 'show'])->name('category.show');
+Route::get('/disigner_name', [CategoryController::class, 'show']);
 
 Route::get('/tag/{slug}', [TagController::class, 'show'])->name('tag.show');
 // Route::get('/', function () {

@@ -1,6 +1,7 @@
 @extends('Customer.layouts.master-one-col')
 
 @php
+    $isPreview = $isPreview ?? false;
     $heroUrl = $news->featuredMedia?->variantUrl($news->featured_media_variant ?: 'watermarked')
         ?: $news->featuredMedia?->variantUrl('cropped')
         ?: $news->featuredMedia?->variantUrl('original');
@@ -26,8 +27,12 @@
     <meta property="og:image:secure_url" content="{{ $heroUrl }}">
 @endif
 
-<link rel="canonical" href="{{ $shortLink }}">
-<meta property="og:url" content="{{ $shortLink }}">
+@if (! $isPreview)
+    <link rel="canonical" href="{{ $shortLink }}">
+    <meta property="og:url" content="{{ $shortLink }}">
+@else
+    <meta name="robots" content="noindex, nofollow, noarchive">
+@endif
 
 <meta property="og:site_name" content="عصر اترک">
 
@@ -48,6 +53,15 @@
 
 @section('content')
 
+@if ($isPreview)
+    <div class="alert alert-warning d-flex align-items-center gap-2 mb-4" role="alert">
+        <i class="bi bi-eye-fill"></i>
+        <div>
+            <strong>حالت پیش‌نمایش خصوصی</strong>
+            این خبر هنوز برای عموم منتشر نشده است.
+        </div>
+    </div>
+@endif
 
 @php
     use Morilog\Jalali\Jalalian;
@@ -145,30 +159,30 @@
                     @endif
                     <!-- <span><i class="bi bi-eye"></i> {{ $fa(number_format($news->views_count ?? 0)) }} بازدید</span> -->
 
-                    <div class="article-share ms-auto">
-                        <span class="share-label">اشتراک‌گذاری:</span>
-                        <a href="https://t.me/share/url?url={{ urlencode($shortLink) }}&text={{ urlencode($shareTitle) }}"
-                            class="share-btn telegram" title="تلگرام" target="_blank" rel="noopener">
-                            <i class="bi bi-telegram"></i>
-                        </a>
+                    @if (! $isPreview)
+                        <div class="article-share ms-auto">
+                            <span class="share-label">اشتراک‌گذاری:</span>
 
-                        <a href="https://wa.me/?text={{ urlencode($shareTitle . ' ' . $shortLink) }}"
-                            class="share-btn whatsapp" title="واتساپ" target="_blank" rel="noopener">
-                            <i class="bi bi-whatsapp"></i>
-                        </a>
+                            <a href="https://t.me/share/url?url={{ urlencode($shortLink) }}&text={{ urlencode($shareTitle) }}"
+                                class="share-btn telegram" title="تلگرام" target="_blank" rel="noopener">
+                                <i class="bi bi-telegram"></i>
+                            </a>
 
-                        <a href="https://twitter.com/intent/tweet?url={{ urlencode($shortLink) }}&text={{ urlencode($shareTitle) }}"
-                            class="share-btn twitter" title="ایکس" target="_blank" rel="noopener">
-                            <i class="bi bi-twitter-x"></i>
-                        </a>
-                        <!-- <a href="https://t.me/share/url?url={{ urlencode($shareUrl) }}&text={{ urlencode($shareTitle) }}"
-                           class="share-btn telegram" title="تلگرام" target="_blank" rel="noopener"><i class="bi bi-telegram"></i></a> -->
-                        <!-- <a href="https://wa.me/?text={{ urlencode($shareTitle . ' ' . $shareUrl) }}"
-                           class="share-btn whatsapp" title="واتساپ" target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i></a>
-                        <a href="https://twitter.com/intent/tweet?url={{ urlencode($shareUrl) }}&text={{ urlencode($shareTitle) }}"
-                           class="share-btn twitter" title="ایکس" target="_blank" rel="noopener"><i class="bi bi-twitter-x"></i></a> -->
-                        <button type="button" class="share-btn copy" title="کپی لینک" onclick="copyLink()"><i class="bi bi-link-45deg"></i></button>
-                    </div>
+                            <a href="https://wa.me/?text={{ urlencode($shareTitle . ' ' . $shortLink) }}"
+                                class="share-btn whatsapp" title="واتساپ" target="_blank" rel="noopener">
+                                <i class="bi bi-whatsapp"></i>
+                            </a>
+
+                            <a href="https://twitter.com/intent/tweet?url={{ urlencode($shortLink) }}&text={{ urlencode($shareTitle) }}"
+                                class="share-btn twitter" title="ایکس" target="_blank" rel="noopener">
+                                <i class="bi bi-twitter-x"></i>
+                            </a>
+
+                            <button type="button" class="share-btn copy" title="کپی لینک" onclick="copyLink()">
+                                <i class="bi bi-link-45deg"></i>
+                            </button>
+                        </div>
+                    @endif
                 </div>
             </div>
 
@@ -199,23 +213,26 @@
         <a type="button" class="action-btn" onclick="copyLink()"><i class="bi bi-link-45deg"></i> کپی لینک</a>
         <!-- <a href="#" class="action-btn" id="shareBtn"><i class="bi bi-send"></i> ارسال به دوستان</a> -->
 
-        <div class="d-flex align-items-center gap-2 ms-auto">
-            <span class="share-label" style="font-size:.8rem;opacity:.7">اشتراک‌گذاری:</span>
-                        <a href="https://t.me/share/url?url={{ urlencode($shortLink) }}&text={{ urlencode($shareTitle) }}"
-                            class="share-btn telegram" title="تلگرام" target="_blank" rel="noopener">
-                            <i class="bi bi-telegram"></i>
-                        </a>
+        @if (! $isPreview)
+            <div class="d-flex align-items-center gap-2 ms-auto">
+                <span class="share-label" style="font-size:.8rem;opacity:.7">اشتراک‌گذاری:</span>
 
-                        <a href="https://wa.me/?text={{ urlencode($shareTitle . ' ' . $shortLink) }}"
-                            class="share-btn whatsapp" title="واتساپ" target="_blank" rel="noopener">
-                            <i class="bi bi-whatsapp"></i>
-                        </a>
+                <a href="https://t.me/share/url?url={{ urlencode($shortLink) }}&text={{ urlencode($shareTitle) }}"
+                    class="share-btn telegram" title="تلگرام" target="_blank" rel="noopener">
+                    <i class="bi bi-telegram"></i>
+                </a>
 
-                        <a href="https://twitter.com/intent/tweet?url={{ urlencode($shortLink) }}&text={{ urlencode($shareTitle) }}"
-                            class="share-btn twitter" title="ایکس" target="_blank" rel="noopener">
-                            <i class="bi bi-twitter-x"></i>
-                        </a>
-        </div>
+                <a href="https://wa.me/?text={{ urlencode($shareTitle . ' ' . $shortLink) }}"
+                    class="share-btn whatsapp" title="واتساپ" target="_blank" rel="noopener">
+                    <i class="bi bi-whatsapp"></i>
+                </a>
+
+                <a href="https://twitter.com/intent/tweet?url={{ urlencode($shortLink) }}&text={{ urlencode($shareTitle) }}"
+                    class="share-btn twitter" title="ایکس" target="_blank" rel="noopener">
+                    <i class="bi bi-twitter-x"></i>
+                </a>
+            </div>
+        @endif
     </div>
 
 

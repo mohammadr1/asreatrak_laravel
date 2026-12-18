@@ -104,6 +104,87 @@ class NewsController extends Controller
 
     /** تاریخ مؤثر خبر: تاریخ انتشار، و اگر نبود تاریخ ساخت */
 private const DATE_EXPR = 'COALESCE(news.published_at, news.created_at)';
+
+
+
+public function preview(News $news)
+{
+    $user = auth()->user();
+
+    abort_unless($user, 404);
+
+    $isAdmin = $user->hasRole('Admin');
+
+    $isEditor = $user->hasRole('Editor')
+        || $user->can('news.approve');
+
+    $isOwner = (int) $news->reporter_id === (int) $user->id;
+
+    abort_unless(
+        $isAdmin || $isEditor || $isOwner,
+        404
+    );
+
+    // خبر منتشرشده و قابل مشاهده عمومی نیازی به پیش‌نمایش ندارد.
+    if (
+        $news->status === \App\Enums\NewsStatus::Published
+        && (! $news->published_at || $news->published_at->lte(now()))
+    ) {
+        return redirect()->to($news->detailUrl());
+    }
+
+    $news->load([
+        'reporter',
+        'categories',
+        'tags',
+        'featuredMedia',
+        'media',
+        'relatedNews' => fn ($query) => $query
+            ->publiclyVisible()
+            ->with(['featuredMedia', 'categories'])
+            ->whereKeyNot($news->id)
+            ->orderByDesc('news.published_at')
+            ->limit(10),
+    ]);
+
+    $news->relatedNews->each(function ($related) {
+        $related->jalali_published_at = $related->published_at
+            ? Jalalian::fromCarbon($related->published_at)->format('Y/m/d')
+            : null;
+    });
+
+    $popularNews = News::query()
+        ->publiclyVisible()
+        ->select([
+            'id',
+            'slug',
+            'short_link',
+            'news_code',
+            'title',
+            'views_count',
+            'published_at',
+        ])
+        ->where('published_at', '>=', now()->subDays(3))
+        ->where('published_at', '<=', now())
+        ->orderByDesc('views_count')
+        ->orderByDesc('published_at')
+        ->limit(4)
+        ->get();
+
+    return response()
+        ->view('Customer.news.show', [
+            'news' => $news,
+            'popularNews' => $popularNews,
+            'embedUrl' => $news->post_type === 'video'
+                ? \App\Support\AparatVideo::embedUrl($news->aparat_video_id)
+                : null,
+            'isPreview' => true,
+        ])
+        ->header('X-Robots-Tag', 'noindex, nofollow, noarchive');
+}
+
+
+
     public function archive(Request $request)
     {
 

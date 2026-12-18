@@ -104,4 +104,18 @@ class EditNews extends EditRecord {
         /* |-------------------------------------------------------------------------- | Sync |-------------------------------------------------------------------------- | | sync() عمداً استفاده شده تا: | | - تصاویر جدید اضافه شوند | - تصاویر حذف‌شده از گالری حذف شوند | - ترتیب تصاویر اصلاح شود | */
         $this->record ->media() ->sync($syncData);
     }
+
+    protected function getHeaderActions(): array
+    {
+        return [
+            Actions\Action::make('preview')
+                ->label('مشاهده در سایت')
+                ->icon('heroicon-o-eye')
+                ->color('info')
+                ->url(fn () => route('news.preview', ['news' => $this->record->id]))
+                ->openUrlInNewTab(),
+
+            ...parent::getHeaderActions(),
+        ];
+    }
 }
