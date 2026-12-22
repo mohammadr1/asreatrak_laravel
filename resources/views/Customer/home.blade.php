@@ -474,7 +474,7 @@
                     <img src="{{ $media['src'] }}" alt="{{ $media['alt'] }}" loading="lazy">
                     <span class="home-media__badge">
                         <i class="bi bi-{{ $media['type'] === 'video' ? 'play-circle-fill' : 'images' }}"></i>
-                        {{ $media['type'] === 'video' ? 'ویدیو' : 'تصویر' }}
+                        {{ $media['type'] === 'video' ? 'ویدیو' : 'تصویر' }} 
                     </span>
                 </span>
                 {{ $media['title'] }}
