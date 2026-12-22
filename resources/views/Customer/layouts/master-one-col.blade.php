@@ -46,6 +46,7 @@
 
     </div><!-- /.row -->
   </div><!-- /.container-xl -->
+  @yield('multimedia')
 </main>
 
 <!-- ========================

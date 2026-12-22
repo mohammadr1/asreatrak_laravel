@@ -339,111 +339,6 @@
     </div>
     <!-- /NEWS LIST + SIDE SECTIONS -->
 
-    <!-- =====================
-             چندرسانه
-        ===================== -->
-
-    @php
-        $firstPhotoIdx = $multimediaItems->where('type', 'photo')->keys()->first();
-        $firstVideoIdx = $multimediaItems->where('type', 'video')->keys()->first();
-        $cardIdx = array_filter([$firstPhotoIdx, $firstVideoIdx], fn ($i) => $i !== null);
-    @endphp
-
-    <div class="multimedia-section fade-in">
-
-        <div class="section-header">
-            <span class="section-title">
-                <i class="bi bi-collection-play-fill me-1"></i>
-                چندرسانه
-            </span>
-        </div>
-
-        <div class="media-tabs">
-            <button type="button" class="media-tab active" onclick="setMediaFilter(this, 'all')">همه</button>
-            <button type="button" class="media-tab" onclick="setMediaFilter(this, 'photo')"><i class="bi bi-image me-1"></i> تصویر</button>
-            <button type="button" class="media-tab" onclick="setMediaFilter(this, 'video')"><i class="bi bi-play-circle me-1"></i> ویدیو</button>
-        </div>
-
-        <div class="row g-3">
-            @forelse ($cardIdx as $i)
-                @php $media = $multimediaItems[$i]; @endphp
-                <div class="col-md-6" data-type="{{ $media['type'] }}">
-                    <a href="#" class="text-decoration-none text-reset"
-                      onclick="openMediaGallery({{ $i }}); return false;"
-                      aria-label="{{ $media['title'] }}">
-                        <div class="media-card {{ $media['type'] }}-card">
-                            <img src="{{ $media['src'] }}" alt="{{ $media['alt'] }}" loading="lazy">
-
-                            <div class="media-overlay">
-                                <div class="media-meta">
-                                    <i class="bi bi-{{ $media['type'] === 'video' ? 'play-circle' : 'image' }}"></i>
-                                    {{ $media['type'] === 'video' ? 'ویدیو' : 'تصویر' }}
-                                    &nbsp;|&nbsp;
-                                    <i class="bi bi-eye"></i> {{ number_format($media['views']) }}
-                                </div>
-                                <div class="media-title">{{ $media['title'] }}</div>
-                            </div>
-
-                            @if ($media['type'] === 'video')
-                                <div class="play-btn"><i class="bi bi-play-fill"></i></div>
-                            @endif
-
-                            <div class="media-type-badge">
-                                <i class="bi bi-{{ $media['type'] === 'video' ? 'camera-video' : 'image' }} me-1"></i>
-                                {{ $media['type'] === 'video' ? 'ویدیو' : 'تصویر' }}
-                            </div>
-                        </div>
-                    </a>
-                </div>
-            @empty
-                <div class="col-12">
-                    <p class="text-muted text-center">در حال حاضر محتوای چندرسانه‌ای منتشرشده‌ای وجود ندارد.</p>
-                </div>
-            @endforelse
-        </div>
-    </div>
-
-    {{-- مودال گالری --}}
-    <div class="modal fade" id="mediaGalleryModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-xl modal-dialog-scrollable modal-dialog-centered">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">گالری چندرسانه</h5>
-                    <button type="button" class="btn-close ms-0 me-auto" data-bs-dismiss="modal" aria-label="بستن"></button>
-                </div>
-                <div class="modal-body">
-
-                    <div id="mgViewer" class="mb-3 d-none">
-                        <div id="mgStage" class="ratio ratio-16x9 bg-dark rounded overflow-hidden"></div>
-                        <div class="d-flex justify-content-between align-items-center mt-2">
-                            <strong id="mgTitle"></strong>
-                            <a id="mgLink" href="#" class="btn btn-sm btn-outline-primary">مشاهده خبر ←</a>
-                        </div>
-                    </div>
-
-                    <div class="row g-2" id="mgGrid">
-                        @foreach ($multimediaItems as $i => $m)
-                            <div class="col-6 col-md-3 mg-item" data-type="{{ $m['type'] }}">
-                                <a href="#" class="d-block position-relative" onclick="showMedia({{ $i }}); return false;">
-                                    <img src="{{ $m['src'] }}" alt="{{ $m['alt'] }}" loading="lazy"
-                                        class="img-fluid rounded w-100" style="aspect-ratio:4/3;object-fit:cover;">
-                                    @if ($m['type'] === 'video')
-                                        <span class="position-absolute top-50 start-50 translate-middle text-white fs-1">
-                                            <i class="bi bi-play-circle-fill"></i>
-                                        </span>
-                                    @endif
-                                </a>
-                            </div>
-                        @endforeach
-                    </div>
-
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- /چندرسانه -->
-
 </div>
 <!-- /COL-8 -->
 
@@ -553,7 +448,80 @@
 
 
 
-<script src="{{ asset('assets/js/media_card_home_gallery.js') }}"></script>
+@endsection
+
+@section('multimedia')
+<section class="home-media" aria-labelledby="homeMediaTitle" dir="rtl">
+    <div class="home-media__header">
+        <h2 id="homeMediaTitle"><i class="bi bi-collection-play-fill" aria-hidden="true"></i> چندرسانه‌ای</h2>
+        @if ($multimediaItems->isNotEmpty())
+            <div class="home-media__filters" role="group" aria-label="نوع محتوا">
+                @foreach (['all' => 'همه', 'photo' => 'تصویر', 'video' => 'ویدیو'] as $type => $label)
+                    <button type="button" data-filter="{{ $type }}" aria-pressed="{{ $type === 'all' ? 'true' : 'false' }}">{{ $label }}</button>
+                @endforeach
+            </div>
+            <div class="home-media__nav">
+                <button type="button" data-step="-1" aria-label="محتوای قبلی" disabled><i class="bi bi-chevron-right"></i></button>
+                <button type="button" data-step="1" aria-label="محتوای بعدی" disabled><i class="bi bi-chevron-left"></i></button>
+            </div>
+        @endif
+    </div>
+    <div class="home-media__track">
+        @foreach ($multimediaItems as $i => $media)
+            <a class="home-media__item" data-type="{{ $media['type'] }}" href="{{ $media['link'] }}"
+               onclick="openMediaGallery({{ $i }}); return false;" aria-haspopup="dialog">
+                <span class="home-media__frame">
+                    <img src="{{ $media['src'] }}" alt="{{ $media['alt'] }}" loading="lazy">
+                    <span class="home-media__badge">
+                        <i class="bi bi-{{ $media['type'] === 'video' ? 'play-circle-fill' : 'images' }}"></i>
+                        {{ $media['type'] === 'video' ? 'ویدیو' : 'تصویر' }}
+                    </span>
+                </span>
+                {{ $media['title'] }}
+            </a>
+        @endforeach
+    </div>
+    <p class="home-media__empty" role="status" @if ($multimediaItems->isNotEmpty()) hidden @endif>محتوایی برای نمایش وجود ندارد.</p>
+</section>
+
+    {{-- مودال گالری --}}
+    <div class="modal fade" id="mediaGalleryModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-scrollable modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">گالری چندرسانه</h5>
+                    <button type="button" class="btn-close ms-0 me-auto" data-bs-dismiss="modal" aria-label="بستن"></button>
+                </div>
+                <div class="modal-body">
+
+                    <div id="mgViewer" class="mb-3 d-none">
+                        <div id="mgStage" class="ratio ratio-16x9 bg-dark rounded overflow-hidden"></div>
+                        <div class="d-flex justify-content-between align-items-center mt-2">
+                            <strong id="mgTitle"></strong>
+                            <a id="mgLink" href="#" class="btn btn-sm btn-outline-primary">مشاهده خبر ←</a>
+                        </div>
+                    </div>
+
+                    <div class="row g-2" id="mgGrid">
+                        @foreach ($multimediaItems as $i => $m)
+                            <div class="col-6 col-md-3 mg-item" data-type="{{ $m['type'] }}">
+                                <a href="#" class="d-block position-relative" onclick="showMedia({{ $i }}); return false;">
+                                    <img src="{{ $m['src'] }}" alt="{{ $m['alt'] }}" loading="lazy"
+                                        class="img-fluid rounded w-100" style="aspect-ratio:4/3;object-fit:cover;">
+                                    @if ($m['type'] === 'video')
+                                        <span class="position-absolute top-50 start-50 translate-middle text-white fs-1">
+                                            <i class="bi bi-play-circle-fill"></i>
+                                        </span>
+                                    @endif
+                                </a>
+                            </div>
+                        @endforeach
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
 @endsection
 
 
@@ -570,11 +538,7 @@
 
     const modalEl = document.getElementById('mediaGalleryModal');
 
-    // تب‌های صفحه + فیلتر مودال هم‌زمان
-    function setMediaFilter(btn, type) {
-        currentFilter = type;
-        filterMedia(btn, type);
-    }
+    initHomeMedia(type => { currentFilter = type; });
 
     // مودال فقط نوع انتخاب‌شده را نشان بدهد
     function applyModalFilter() {
