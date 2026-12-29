@@ -40,12 +40,12 @@ class HomeController extends Controller
             ->get();
 
         /*
-         * فهرست اصلی اخبار: ۶ خبر آخر
+         * فهرست اصلی اخبار: 13 خبر آخر
          */
         $latestNews = $publicNews()
             ->orderByDesc('published_at')
             ->orderByDesc('id')
-            ->limit(12)
+            ->limit(13)
             ->get();
 
 
@@ -106,10 +106,9 @@ class HomeController extends Controller
         /*
          * چندرسانه
          */
-        $multimediaCategoryId = Category::where('name', 'چندرسانه‌')->value('id');
 
         $multimediaNews = $publicNews()
-            ->whereHas('categories', fn ($q) => $q->where('categories.id', $multimediaCategoryId))
+            ->whereHas('categories', fn ($query) => $query->whereIn('categories.name', Category::MULTIMEDIA_NAMES))
             ->with('media')
             ->orderByDesc('published_at')
             ->orderByDesc('id')

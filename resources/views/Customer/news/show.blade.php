@@ -191,6 +191,20 @@
                 {!! $news->renderedContent() !!}
             </div>
 
+            @if ($gallery = $news->galleryImages())
+                <section class="mt-4" aria-label="گالری تصاویر خبر">
+                    <h2 class="h5 fw-bold mb-3">گالری تصاویر</h2>
+                    <div class="d-grid gap-3">
+                        @foreach ($gallery as $photo)
+                            <a href="{{ $photo['src'] }}" target="_blank" rel="noopener">
+                                <img class="img-fluid rounded d-block mx-auto" src="{{ $photo['src'] }}"
+                                     alt="{{ $photo['alt'] }}" loading="lazy" decoding="async">
+                            </a>
+                        @endforeach
+                    </div>
+                </section>
+            @endif
+
 
             @if ($news->tags->isNotEmpty())
                 <div class="article-tags">

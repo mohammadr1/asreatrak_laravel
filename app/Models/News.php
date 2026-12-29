@@ -230,6 +230,36 @@ class News extends Model
     }
 
 
+    public function galleryImages(): array
+    {
+        if ($this->categories->whereIn('name', Category::MULTIMEDIA_NAMES)->isEmpty()) {
+            return [];
+        }
+
+        $seen = array_fill_keys(array_column($this->bodyImages(), 'src'), true);
+        $images = [];
+        foreach ($this->media as $image) {
+            if ($image->type !== 'image' || $image->id == $this->featured_media_id
+                || ! $image->is_active || $image->visibility !== 'public') {
+                continue;
+            }
+
+            $urls = array_filter([
+                $image->variantUrl('watermarked'),
+                $image->variantUrl('cropped'),
+                $image->variantUrl('original'),
+            ]);
+            if (! $urls || array_intersect_key($seen, array_flip($urls))) {
+                continue;
+            }
+
+            $seen += array_fill_keys($urls, true);
+            $images[] = ['src' => reset($urls), 'alt' => $image->alt ?: $this->title];
+        }
+
+        return $images;
+    }
+
     public function bodyImages(): array
     {
         if (blank($this->content)) {

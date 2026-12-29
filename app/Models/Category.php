@@ -9,6 +9,8 @@ class Category extends Model
 {
     use SoftDeletes;
 
+    public const MULTIMEDIA_NAMES = ['چندرسانه', 'چندرسانه‌', 'چندرسانه‌ای', 'چند رسانه'];
+
     protected $fillable = [
         'name',
         'slug',

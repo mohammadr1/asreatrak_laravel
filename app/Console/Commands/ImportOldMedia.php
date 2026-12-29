@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
+use App\Models\Category;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -10,6 +11,7 @@ use Illuminate\Support\Str;
 class ImportOldMedia extends Command
 {
     protected $signature = 'media:import-old
+        {--galleries : فقط تصاویر گزارش‌های چندرسانه‌ای}
         {--source= : پوشه‌ی images سایت قدیم (پیش‌فرض: comparison/old_site/.../public/images)}
         {--old-database=old_asreatrak : نام دیتابیس قدیمی}
         {--limit=0 : حداکثر تعداد خبر برای پردازش (۰ = همه)}
@@ -74,6 +76,10 @@ class ImportOldMedia extends Command
         if (! $dry) {
             $this->ensureMapTable();
             $this->loadMap();
+        }
+
+        if ($this->option('galleries')) {
+            return $this->importGalleries($dry, $limit);
         }
 
         $query = DB::table($this->oldDatabase.'.posts as p')
@@ -179,7 +185,49 @@ class ImportOldMedia extends Command
         return self::SUCCESS;
     }
 
-    private function importOne(object $row, bool $dry, bool $force): void
+    private function importGalleries(bool $dry, int $limit): int
+    {
+        $posts = DB::table($this->oldDatabase.'.posts as p')
+            ->join('news as n', 'n.id', '=', 'p.id')
+            ->join('news_category as nc', 'nc.news_id', '=', 'n.id')
+            ->join('categories as c', 'c.id', '=', 'nc.category_id')
+            ->whereIn('c.name', Category::MULTIMEDIA_NAMES)
+            ->whereNull('n.deleted_at')
+            ->whereNull('c.deleted_at')
+            ->whereRaw('BINARY p.title = BINARY n.title')
+            ->whereRaw('LENGTH(p.picture_post_images) > 4')
+            ->orderBy('p.id')->distinct()
+            ->when($limit, fn ($query) => $query->limit($limit))
+            ->get(['p.id', 'p.picture_post_images']);
+
+        foreach ($posts as $post) {
+            $ids = json_decode($post->picture_post_images, true);
+            if (! is_array($ids)) {
+                continue;
+            }
+            $images = DB::table($this->oldDatabase.'.images')
+                ->whereIn('id', $ids)
+                ->get(['id as image_id_real', 'original_image', 'big_image', 'medium_image',
+                    'title', 'alt', 'created_at as image_created_at'])
+                ->keyBy('image_id_real');
+
+            foreach (array_unique($ids) as $index => $id) {
+                $image = $images->get($id);
+                if (! $image) {
+                    $this->missing++;
+                    continue;
+                }
+                $image->post_id = $post->id;
+                $this->importOne($image, $dry, false, $index + 1);
+            }
+        }
+
+        $this->info("Posts: {$posts->count()}, files: {$this->copied}, existing: {$this->already}, missing: {$this->missing}");
+
+        return self::SUCCESS;
+    }
+
+    private function importOne(object $row, bool $dry, bool $force, ?int $position = null): void
     {
         $oldId = (int) $row->image_id_real;
 
@@ -187,7 +235,7 @@ class ImportOldMedia extends Command
             $mediaId = $this->imported[$oldId];
 
             if (DB::table('media')->where('id', $mediaId)->exists()) {
-                $this->linkNews((int) $row->post_id, $mediaId);
+                $this->linkNews((int) $row->post_id, $mediaId, $position);
                 $this->already++;
 
                 return;
@@ -299,11 +347,21 @@ class ImportOldMedia extends Command
 
         $this->imported[$oldId] = $mediaId;
 
-        $this->linkNews((int) $row->post_id, $mediaId);
+        $this->linkNews((int) $row->post_id, $mediaId, $position);
     }
 
-    private function linkNews(int $newsId, int $mediaId): void
+    private function linkNews(int $newsId, int $mediaId, ?int $position = null): void
     {
+        if ($position !== null) {
+            DB::table('news_media')->insertOrIgnore([
+                'news_id' => $newsId, 'media_id' => $mediaId,
+                'sort_order' => $position, 'is_featured' => false,
+                'created_at' => now(), 'updated_at' => now(),
+            ]);
+
+            return;
+        }
+
         $updated = DB::table('news')
             ->where('id', $newsId)
             ->update([
@@ -494,7 +552,7 @@ class ImportOldMedia extends Command
         }
 
         // اگر نام دقیق نبود، هم‌نام‌های _original را در همان پوشه بگرد
-        if ($row->original_image) {
+        if (! $this->option('galleries') && $row->original_image) {
             $relative = $this->stripImagesPrefix($row->original_image);
             $directory = dirname($relative);
             $base = basename($relative);
